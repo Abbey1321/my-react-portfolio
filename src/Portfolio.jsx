@@ -550,13 +550,22 @@ function Reveal({ children, delay=0, y=20 }) {
 /* ══════════════════════════════════════════════════════
    CONTACT MODAL
 ══════════════════════════════════════════════════════ */
+const WHATSAPP_NUMBER = "917904239691";
+
 function ContactModal({ open, onClose }) {
   const { theme: T } = useTheme();
   const [form, setForm] = useState({ name:"", email:"", message:"" });
-  const [sent, setSent] = useState(false);
-  const handleSubmit = () => {
-    setSent(true);
-    setTimeout(() => { setSent(false); onClose(); setForm({ name:"",email:"",message:"" }); }, 2200);
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const name = form.name.trim();
+    const email = form.email.trim();
+    const message = form.message.trim();
+    if (!name || !email || !message) return;
+    const text = `Hi, I'm ${name}.\nEmail: ${email}\n\n${message}`;
+    const whatsappURL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+    window.open(whatsappURL, "_blank", "noopener,noreferrer");
+    setForm({ name:"", email:"", message:"" });
+    onClose();
   };
   useEffect(() => {
     const onKey = (e) => { if (e.key === "Escape") onClose(); };
@@ -568,36 +577,28 @@ function ContactModal({ open, onClose }) {
   return (
     <div style={{ position:"fixed",inset:0,zIndex:1500,background:T.overlay,backdropFilter:"blur(12px)",display:"flex",alignItems:"center",justifyContent:"center",padding:"20px",animation:"overlayIn 0.25s ease both" }} onClick={(e)=>e.target===e.currentTarget&&onClose()}>
       <div style={{ width:"100%",maxWidth:520,background:T.surface,border:`1px solid ${T.border}`,borderRadius:20,padding:"36px",position:"relative",animation:"modalIn 0.3s cubic-bezier(0.16,1,0.3,1) both",boxShadow:T.id==="dark"?"0 32px 80px rgba(0,255,180,0.1)":"0 32px 80px rgba(99,102,241,0.12)",backdropFilter:"blur(20px)" }}>
-        <button onClick={onClose} style={{ position:"absolute",top:16,right:16,width:36,height:36,borderRadius:"50%",background:T.accentDim,border:`1px solid ${T.border}`,color:T.textSub,display:"flex",alignItems:"center",justifyContent:"center",transition:"all 0.2s",cursor:"none" }} onMouseEnter={e=>{e.currentTarget.style.color=T.accent1;e.currentTarget.style.borderColor=T.accent1;}} onMouseLeave={e=>{e.currentTarget.style.color=T.textSub;e.currentTarget.style.borderColor=T.border;}}>
+        <button type="button" onClick={onClose} style={{ position:"absolute",top:16,right:16,width:36,height:36,borderRadius:"50%",background:T.accentDim,border:`1px solid ${T.border}`,color:T.textSub,display:"flex",alignItems:"center",justifyContent:"center",transition:"all 0.2s",cursor:"none" }} onMouseEnter={e=>{e.currentTarget.style.color=T.accent1;e.currentTarget.style.borderColor=T.accent1;}} onMouseLeave={e=>{e.currentTarget.style.color=T.textSub;e.currentTarget.style.borderColor=T.border;}}>
           <X size={16} strokeWidth={2}/>
         </button>
         <div style={{ marginBottom:28 }}>
           <p style={{ fontFamily:"'Sora',sans-serif",fontSize:11,letterSpacing:3,color:T.accent1,textTransform:"uppercase",marginBottom:8 }}>Let's connect</p>
           <h3 style={{ fontFamily:"'Sora',sans-serif",fontSize:26,fontWeight:700,color:T.text,lineHeight:1.2 }}>Get in Touch</h3>
         </div>
-        {sent ? (
-          <div style={{ textAlign:"center",padding:"32px 0" }}>
-            <div style={{ fontSize:44,marginBottom:16 }}>✅</div>
-            <p style={{ fontFamily:"'Sora',sans-serif",fontWeight:600,fontSize:18,color:T.accent1,marginBottom:8 }}>Message Sent!</p>
-            <p style={{ fontFamily:"'DM Sans',sans-serif",fontSize:14,color:T.textSub }}>I'll get back to you shortly.</p>
-          </div>
-        ) : (
-          <div style={{ display:"flex",flexDirection:"column",gap:16 }}>
-            {[{ label:"Name",key:"name",type:"text",placeholder:"Your Name" },{ label:"Email",key:"email",type:"email",placeholder:"hello@example.com" }].map(f => (
-              <div key={f.key}>
-                <label style={{ fontFamily:"'DM Sans',sans-serif",fontSize:12,fontWeight:500,color:T.textMute,letterSpacing:0.5,marginBottom:6,display:"block" }}>{f.label}</label>
-                <input type={f.type} style={inputStyle} placeholder={f.placeholder} value={form[f.key]} onChange={e=>setForm({...form,[f.key]:e.target.value})} onFocus={e=>{ e.target.style.borderColor=T.accent1; }} onBlur={e=>{ e.target.style.borderColor=T.border; }}/>
-              </div>
-            ))}
-            <div>
-              <label style={{ fontFamily:"'DM Sans',sans-serif",fontSize:12,fontWeight:500,color:T.textMute,letterSpacing:0.5,marginBottom:6,display:"block" }}>Message</label>
-              <textarea rows={4} style={{...inputStyle,resize:"none"}} placeholder="Tell me about your project..." value={form.message} onChange={e=>setForm({...form,message:e.target.value})} onFocus={e=>{ e.target.style.borderColor=T.accent1; }} onBlur={e=>{ e.target.style.borderColor=T.border; }}/>
+        <form onSubmit={handleSubmit} style={{ display:"flex",flexDirection:"column",gap:16 }}>
+          {[{ label:"Name",key:"name",type:"text",placeholder:"Your Name" },{ label:"Email",key:"email",type:"email",placeholder:"hello@example.com" }].map(f => (
+            <div key={f.key}>
+              <label htmlFor={`contact-${f.key}`} style={{ fontFamily:"'DM Sans',sans-serif",fontSize:12,fontWeight:500,color:T.textMute,letterSpacing:0.5,marginBottom:6,display:"block" }}>{f.label}</label>
+              <input id={`contact-${f.key}`} name={f.key} type={f.type} required style={inputStyle} placeholder={f.placeholder} value={form[f.key]} onChange={e=>setForm({...form,[f.key]:e.target.value})} onFocus={e=>{ e.target.style.borderColor=T.accent1; }} onBlur={e=>{ e.target.style.borderColor=T.border; }}/>
             </div>
-            <button onClick={handleSubmit} className="btn btn-filled" style={{ marginTop:4,width:"100%" }}>
-              <Send size={14} strokeWidth={2}/> Send Message
-            </button>
+          ))}
+          <div>
+            <label htmlFor="contact-message" style={{ fontFamily:"'DM Sans',sans-serif",fontSize:12,fontWeight:500,color:T.textMute,letterSpacing:0.5,marginBottom:6,display:"block" }}>Message</label>
+            <textarea id="contact-message" name="message" required rows={4} style={{...inputStyle,resize:"none"}} placeholder="Tell me about your project..." value={form.message} onChange={e=>setForm({...form,message:e.target.value})} onFocus={e=>{ e.target.style.borderColor=T.accent1; }} onBlur={e=>{ e.target.style.borderColor=T.border; }}/>
           </div>
-        )}
+          <button type="submit" className="btn btn-filled" style={{ marginTop:4,width:"100%" }}>
+            <Send size={14} strokeWidth={2}/> Send to WhatsApp
+          </button>
+        </form>
       </div>
     </div>
   );
@@ -1209,11 +1210,6 @@ function ProjectShowcaseCard({ project, delay = 0 }) {
                 <h3 style={{ fontFamily: "'Sora',sans-serif", fontWeight: 700, fontSize: 17, color: T.text, lineHeight: 1.2 }}>{project.title}</h3>
                 <span style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 11, color: T.textMute }}>{project.company}</span>
               </div>
-            </div>
-            {/* Outcome badge */}
-            <div style={{ padding: "5px 12px", borderRadius: 8, background: `${project.color}12`, border: `1px solid ${project.color}30`, textAlign: "right", flexShrink: 0 }}>
-              <div style={{ fontFamily: "'Sora',sans-serif", fontSize: 8, color: project.color, letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 1 }}>Outcome</div>
-              <div style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 11, color: T.text, fontWeight: 500, maxWidth: 140 }}>{project.outcome}</div>
             </div>
           </div>
 
