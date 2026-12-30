@@ -392,7 +392,42 @@ function ThemeToggle() {
    TOP NAV — Preview buttons removed
    Only Download Resume + Theme Toggle remain
 ══════════════════════════════════════════════════════ */
-function TopNav({ RESUME_URL }) {
+const RESUME_URL = "/Updated-Abbey-Resume.pdf";
+const RESUME_FILENAME = "Kohil_Abbey_Kumar_Resume.pdf";
+
+function isAppleTouchDevice() {
+  const ua = navigator.userAgent || "";
+  return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+async function downloadResumeBlob() {
+  try {
+    const response = await fetch(RESUME_URL);
+    if (!response.ok) throw new Error("Resume download failed");
+    const buffer = await response.arrayBuffer();
+    const blob = new Blob([buffer], { type: "application/pdf" });
+    const blobUrl = URL.createObjectURL(blob);
+
+    if (isAppleTouchDevice()) {
+      const opened = window.open(blobUrl, "_blank", "noopener,noreferrer");
+      if (!opened) window.location.href = blobUrl;
+    } else {
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = RESUME_FILENAME;
+      link.rel = "noopener";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+  } catch {
+    window.open(RESUME_URL, "_blank", "noopener,noreferrer");
+  }
+}
+
+function TopNav() {
   const { theme: T } = useTheme();
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -404,9 +439,7 @@ function TopNav({ RESUME_URL }) {
     <div style={{ position:"fixed",top:16,right:20,zIndex:500,display:"flex",alignItems:"center",gap:10,padding:"8px 12px",borderRadius:50,background:scrolled?T.navBg:"transparent",border:`1px solid ${scrolled?T.navBorder:"transparent"}`,backdropFilter:scrolled?"blur(20px)":"none",transition:"all 0.4s cubic-bezier(0.16,1,0.3,1)",boxShadow:scrolled?"0 4px 32px rgba(0,0,0,0.12)":"none" }}>
       <ThemeToggle/>
       {/* Download only — Preview removed */}
-      <a href={RESUME_URL} download="Kohil_Abbey_Kumar_Resume.pdf" style={{ textDecoration:"none" }}>
-        <NavBtn icon={<Download size={14} strokeWidth={2}/>} label="Resume"/>
-      </a>
+      <NavBtn icon={<Download size={14} strokeWidth={2}/>} label="Resume" onClick={downloadResumeBlob}/>
     </div>
   );
 }
@@ -1308,8 +1341,6 @@ function PortfolioInner() {
   const openModal  = useCallback(() => setModalOpen(true),  []);
   const closeModal = useCallback(() => setModalOpen(false), []);
 
-  const RESUME_URL = "/Updated-Abbey-Resume.pdf";
-
   return (
     <div style={{ background:T.bg,color:T.text,minHeight:"100vh",position:"relative",transition:"background 0.45s ease,color 0.45s ease" }}>
       <GlobalStyles theme={T}/>
@@ -1318,7 +1349,7 @@ function PortfolioInner() {
       <FloatingReactLogos/>
 
       {/* TopNav — no Preview button */}
-      <TopNav RESUME_URL={RESUME_URL}/>
+      <TopNav/>
       <ContactModal open={modalOpen} onClose={closeModal}/>
 
       {/* Side watermark */}
@@ -1360,9 +1391,9 @@ function PortfolioInner() {
 
         {/* CTA Buttons — Preview buttons removed, only Download + Get in Touch */}
         <div style={{ display:"flex",gap:12,marginBottom:44,flexWrap:"wrap",justifyContent:"center",alignItems:"center",animation:"fadeUp 0.7s 0.38s ease both" }}>
-          <a href={RESUME_URL} download="Kohil_Abbey_Kumar_Resume.pdf" className="btn btn-filled">
+          <button type="button" className="btn btn-filled" onClick={downloadResumeBlob}>
             <Download size={15} strokeWidth={2}/> Download Resume
-          </a>
+          </button>
           <button onClick={openModal} className="btn btn-ghost">
             Get in Touch <ArrowRight size={15} strokeWidth={2}/>
           </button>
@@ -1459,9 +1490,9 @@ function PortfolioInner() {
               Recognized as <span style={{ color:T.accent1,fontWeight:600 }}>"Top Contributor"</span> for delivering high-quality React components in a complex enterprise feature rollout.
             </p>
             <div style={{ display:"flex",gap:12,flexWrap:"wrap" }}>
-              <a href={RESUME_URL} download="Kohil_Abbey_Kumar_Resume.pdf" className="btn btn-filled">
+              <button type="button" className="btn btn-filled" onClick={downloadResumeBlob}>
                 <Download size={14} strokeWidth={2}/> Download Resume
-              </a>
+              </button>
             </div>
           </Reveal>
           <Reveal delay={130}>
